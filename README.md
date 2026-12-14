@@ -1,5 +1,13 @@
 # MediLedger
 
+
+## Current state — December 2026
+
+Version 1.2.1 is on the [App Store](https://apps.apple.com/us/app/mediledger/id6744004933) (free). 1.2.2 adds
+non-prescription medications and widget improvements. The test suite (42 unit, 37 UI) passes on the iPhone
+simulator, and the unit tests pass on a physical iPhone.
+
+
 A **widget-first** iOS medication tracking app built with SwiftUI and WidgetKit. MediLedger helps you manage prescriptions and supplements with powerful home screen widgets for quick medication logging and at-a-glance tracking.
 
 ## Features

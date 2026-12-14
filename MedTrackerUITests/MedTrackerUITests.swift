@@ -27,7 +27,7 @@ final class MedTrackerUITests: XCTestCase {
     @MainActor
     func testInitialLaunch() throws {
         XCTAssertTrue(app.navigationBars.element.exists, "Navigation bar should exist on launch")
-        XCTAssertTrue(app.buttons["Add Medication"].exists, "Add medication button should be visible")
+        XCTAssertTrue(app.buttons["Add Medication"].firstMatch.exists, "Add medication button should be visible")
     }
     
     @MainActor
@@ -44,7 +44,7 @@ final class MedTrackerUITests: XCTestCase {
     @MainActor
     func testAddPrescriptionMedication() throws {
         // Tap the add button
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         // Wait for the sheet to appear
         let medicationNameField = app.textFields["Medication Name"]
@@ -58,9 +58,7 @@ final class MedTrackerUITests: XCTestCase {
         descriptionField.tap()
         descriptionField.typeText("Blood pressure medication")
         
-        let formField = app.textFields["Form (e.g., Tablet, Capsule, Gummy)"]
-        formField.tap()
-        formField.typeText("Tablet")
+        // Form is now a picker that defaults to Tablet.
         
         // Dismiss keyboard and scroll if needed
         app.swipeUp()
@@ -75,7 +73,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testAddPrescriptionWithAdvancedDetails() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -112,7 +110,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testManualNextFillDateOverride() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -191,8 +189,9 @@ final class MedTrackerUITests: XCTestCase {
         print("Toggle isHittable: \(manualToggle.isHittable)")
         print("Toggle frame: \(manualToggle.frame)")
         
-        // Toggle it
-        manualToggle.tap()
+        // Toggle it: tap the switch at the row's trailing edge (a center tap hits the label on iOS 26)
+        let innerSwitch = manualToggle.switches.firstMatch
+        if innerSwitch.exists { innerSwitch.tap() } else { manualToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap() }
         
         // Wait for animation and state update
         sleep(1)
@@ -221,7 +220,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testAddNonPrescriptionMedication() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -253,7 +252,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testAddNonPrescriptionWithExpirationDate() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -395,7 +394,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testAddMedicationWithGoal() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -466,7 +465,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testEmptyMedicationNameValidation() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -486,7 +485,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testVeryLongMedicationName() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -503,7 +502,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testSpecialCharactersInMedicationName() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -519,7 +518,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testZeroDosageEntry() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -541,7 +540,7 @@ final class MedTrackerUITests: XCTestCase {
     
     @MainActor
     func testNegativeDosageValidation() throws {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         XCTAssertTrue(medicationNameField.waitForExistence(timeout: 2))
@@ -618,7 +617,7 @@ final class MedTrackerUITests: XCTestCase {
     // MARK: - Helper Methods
     
     private func addTestMedication(name: String) {
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let medicationNameField = app.textFields["Medication Name"]
         if medicationNameField.waitForExistence(timeout: 2) {

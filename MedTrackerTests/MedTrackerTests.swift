@@ -29,7 +29,7 @@ struct MedTrackerTests {
             name: "Test Prescription",
             desc: "A test prescription medication",
             medicationType: .prescription,
-            pillForm: "Tablet",
+            pillForm: .tablet,
             lastFilledOn: Date(),
             nextFillDate: Calendar.current.date(byAdding: .day, value: 30, to: Date()),
             totalMgRemaining: 600.0, // 30 pills * 20mg
@@ -54,7 +54,7 @@ struct MedTrackerTests {
             name: "Test Vitamin D",
             desc: "A test vitamin supplement",
             medicationType: .nonPrescription,
-            pillForm: "Softgel",
+            pillForm: .softgel,
             totalMgRemaining: 2000.0, // 100 pills * 20IU
             initialPillCount: 100,
             mgPerPill: 20.0,
@@ -72,7 +72,7 @@ struct MedTrackerTests {
     
     /// Creates a medication with an intake goal
     @MainActor
-    func createMedWithGoal(context: ModelContext, period: GoalPeriod = .perDay, target: Int = 1) -> Med {
+    func createMedWithGoal(context: ModelContext, period: GoalPeriod = .perDay, target: Double = 1) -> Med {
         let goal = IntakeGoal(
             targetDoses: target,
             period: period,
@@ -395,31 +395,7 @@ struct MedTrackerTests {
         #expect(progress?.target == 2)
     }
     
-    @Test("Adherence streak - no doses")
-    @MainActor
-    func testAdherenceStreakNoDoses() throws {
-        let container = try createTestContainer()
-        let context = ModelContext(container)
-        
-        let med = createMedWithGoal(context: context, period: .perDay, target: 1)
-        
-        let streak = med.adherenceStreak()
-        #expect(streak == 0)
-    }
     
-    @Test("Adherence streak - meeting goal today")
-    @MainActor
-    func testAdherenceStreakMeetingToday() throws {
-        let container = try createTestContainer()
-        let context = ModelContext(container)
-        
-        let med = createMedWithGoal(context: context, period: .perDay, target: 1)
-        
-        try med.takeMedication(dose: 1, unit: .pill, context: context)
-        
-        let streak = med.adherenceStreak()
-        #expect(streak == 1)
-    }
     
     @Test("Weekly goal tracking")
     @MainActor
@@ -577,6 +553,8 @@ struct MedTrackerTests {
             id: med.id,
             name: med.name,
             medicationType: med.medicationType,
+            pillForm: med.pillForm,
+            nextDoseTime: med.nextDoseTime,
             lastFilledOn: med.lastFilledOn,
             nextFillDate: med.nextFillDate,
             totalMgRemaining: med.totalMgRemaining,
@@ -588,8 +566,7 @@ struct MedTrackerTests {
             pillsRemaining: med.pillsRemaining,
             refillsRemaining: med.refillsRemaining,
             goalProgressCompleted: goalProgress?.completed,
-            goalProgressTarget: goalProgress?.target,
-            adherenceStreak: nil
+            goalProgressTarget: goalProgress?.target
         )
         
         #expect(entity.name == "Test Prescription")
@@ -610,6 +587,8 @@ struct MedTrackerTests {
             id: med.id,
             name: med.name,
             medicationType: med.medicationType,
+            pillForm: med.pillForm,
+            nextDoseTime: med.nextDoseTime,
             lastFilledOn: med.lastFilledOn,
             nextFillDate: med.nextFillDate,
             totalMgRemaining: med.totalMgRemaining,
@@ -621,8 +600,7 @@ struct MedTrackerTests {
             pillsRemaining: med.pillsRemaining,
             refillsRemaining: med.refillsRemaining,
             goalProgressCompleted: goalProgress?.completed,
-            goalProgressTarget: goalProgress?.target,
-            adherenceStreak: med.intakeGoal != nil ? med.adherenceStreak() : nil
+            goalProgressTarget: goalProgress?.target
         )
         
         // Ensure all required fields have values
@@ -665,6 +643,8 @@ struct MedTrackerTests {
             id: med.id,
             name: med.name,
             medicationType: med.medicationType,
+            pillForm: med.pillForm,
+            nextDoseTime: med.nextDoseTime,
             lastFilledOn: med.lastFilledOn,
             nextFillDate: med.nextFillDate,
             totalMgRemaining: med.totalMgRemaining,
@@ -676,13 +656,11 @@ struct MedTrackerTests {
             pillsRemaining: med.pillsRemaining,
             refillsRemaining: nil,
             goalProgressCompleted: goalProgress?.completed,
-            goalProgressTarget: goalProgress?.target,
-            adherenceStreak: med.adherenceStreak()
+            goalProgressTarget: goalProgress?.target
         )
         
         #expect(entity.goalProgressCompleted == 1)
         #expect(entity.goalProgressTarget == 2)
-        #expect(entity.adherenceStreak != nil)
     }
     
     // MARK: - Edge Cases
@@ -756,17 +734,15 @@ struct MedTrackerTests {
         let initialLogCount = med.unwrappedLog.count
         
         try med.takeMedication(dose: 1, unit: .pill, context: context)
-        // Get the first new log entry (last item in the array after first take)
-        let firstLog = med.unwrappedLog[initialLogCount]
-        
         try med.takeMedication(dose: 1, unit: .pill, context: context)
-        // Get the second new log entry (last item in the array after second take)
-        let secondLog = med.unwrappedLog[initialLogCount + 1]
-        
-        // First take: 600 - 20 = 580mg remaining
-        #expect(firstLog.totalMgRemaining == 580.0)
-        // Second take: 580 - 20 = 560mg remaining  
-        #expect(secondLog.totalMgRemaining == 560.0)
+
+        // SwiftData relationship arrays are unordered, so compare the new entries as a set:
+        // first take leaves 600 - 20 = 580 mg, second take 580 - 20 = 560 mg.
+        let newEntries = med.unwrappedLog.count - initialLogCount
+        let remaining = med.unwrappedLog.map(\.totalMgRemaining).sorted(by: >)
+        #expect(newEntries == 2)
+        #expect(remaining.contains(580.0))
+        #expect(remaining.contains(560.0))
         #expect(med.totalMgRemaining == 560.0)
     }
     
@@ -1031,7 +1007,7 @@ struct MedTrackerTests {
     
     @Test("Export preserves timestamp ordering")
     @MainActor
-    func testExportPreservesTimestampOrdering() throws {
+    func testExportPreservesTimestampOrdering() async throws {
         let container = try createTestContainer()
         let context = ModelContext(container)
         

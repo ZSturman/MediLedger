@@ -1,0 +1,60 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.*
+service-account*.json
+service_account*.json
+secrets/
+
+# Logs / temp
+*.log
+*.tmp
+*.temp
+.cache/
+
+# Archives / disk images
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.dmg
+
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+
+# Git maintenance: confirmed local files (retained on disk)
+# Local Better Workspace UI state and absolute workspace bindings
+/Project.betterproject
+
+# Private workflow records (kept locally, not published)
+docs/APP_FLOWS.md
+docs/APP_FLOW_INDEX.json
+docs/IPAD_DEVICE_EVIDENCE.md
+docs/NEXT_STEPS.md
+docs/WORKSPACE_RECONCILIATION.*
+docs/evidence/
+Notes/
+Icon?

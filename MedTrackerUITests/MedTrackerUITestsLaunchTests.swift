@@ -40,7 +40,7 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         
         // Verify empty state UI elements
         XCTAssertTrue(app.navigationBars.element.exists, "Navigation should be present")
-        XCTAssertTrue(app.buttons["Add Medication"].exists, "Add button should be visible in empty state")
+        XCTAssertTrue(app.buttons["Add Medication"].firstMatch.exists, "Add button should be visible in empty state")
         
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Empty State"
@@ -95,8 +95,8 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         app.launch()
         
         // Add a medication to test list state
-        if app.buttons["Add Medication"].exists {
-            app.buttons["Add Medication"].tap()
+        if app.buttons["Add Medication"].firstMatch.exists {
+            app.buttons["Add Medication"].firstMatch.tap()
             
             let nameField = app.textFields["Medication Name"]
             if nameField.waitForExistence(timeout: 2) {
@@ -122,7 +122,7 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         // Wait for sheet to appear
         let nameField = app.textFields["Medication Name"]
@@ -140,7 +140,7 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         app.launch()
         
         // Add a medication first
-        app.buttons["Add Medication"].tap()
+        app.buttons["Add Medication"].firstMatch.tap()
         
         let nameField = app.textFields["Medication Name"]
         if nameField.waitForExistence(timeout: 2) {
@@ -203,7 +203,7 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         app.launch()
         
         // Verify key UI elements have accessibility support
-        let addButton = app.buttons["Add Medication"]
+        let addButton = app.buttons["Add Medication"].firstMatch
         XCTAssertTrue(addButton.exists, "Add button should be accessible")
         XCTAssertTrue(addButton.isEnabled, "Add button should be enabled")
         
@@ -220,7 +220,7 @@ final class MedTrackerUITestsLaunchTests: XCTestCase {
         
         // Verify all critical UI elements are present
         XCTAssertTrue(app.navigationBars.element.exists, "Navigation bar should exist")
-        XCTAssertTrue(app.buttons["Add Medication"].exists, "Add medication button should exist")
+        XCTAssertTrue(app.buttons["Add Medication"].firstMatch.exists, "Add medication button should exist")
         
         // Check for Edit button (appears with medications) - existence check only
         _ = app.buttons["Edit"].exists
