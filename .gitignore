@@ -58,3 +58,5 @@ docs/WORKSPACE_RECONCILIATION.*
 docs/evidence/
 Notes/
 Icon?
+
+*.folio/.system/
